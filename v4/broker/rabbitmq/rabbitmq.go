@@ -311,7 +311,8 @@ func (r *rbroker) Subscribe(topic string, handler broker.Handler, opts ...broker
 		if p.err == nil && ackSuccess && !opt.AutoAck {
 			msg.Ack(false)
 		} else if p.err != nil && !opt.AutoAck {
-			msg.Nack(false, requeueOnError)
+			// Reject, not Nack: from RabbitMQ 4.3 only reject counts toward the quorum queue delivery-limit.
+			msg.Reject(requeueOnError)
 		}
 	}
 
